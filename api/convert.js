@@ -208,7 +208,11 @@ export default async function handler(req, res) {
   // ── Turnstile CAPTCHA verification ─────────────────────────────────────────
   // ⚠️ Set TURNSTILE_SECRET_KEY in Vercel → Settings → Environment Variables
   // Get it from: https://dash.cloudflare.com → Turnstile → Your Site → Settings
-  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY || "0x4AAAAAACtiYrndepol3xuQRxaBZP4itAY";
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  if (!turnstileSecret) {
+    console.error("TURNSTILE_SECRET_KEY environment variable is not set.");
+    return res.status(500).json({ error: "Server configuration error. Please try again later." });
+  }
   if (!turnstileToken) {
     return res.status(400).json({ error: "CAPTCHA verification required." });
   }
