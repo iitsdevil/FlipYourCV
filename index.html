@@ -3,9 +3,64 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <title>FlipYourCV — AI Resume Optimizer</title>
-    <meta name="description" content="Fix and optimize your CV for ATS systems instantly using AI. Free tool." />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Cairo:wght@400;500;600;700&display=swap" />
+    <title>FlipYourCV — Free AI Resume Optimizer & ATS-Friendly CV Maker</title>
+    <meta name="description" content="Upload your CV and get a clean, ATS-friendly PDF in seconds, rewritten by AI for the job you want. Free, no sign-up. PDF, Word and text supported." />
+    <link rel="canonical" href="https://www.flipyourcv.tech/" />
+    <meta name="theme-color" content="#6C63FF" />
+
+    <!-- Social previews (WhatsApp, LinkedIn, Facebook, X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FlipYourCV" />
+    <meta property="og:url" content="https://www.flipyourcv.tech/" />
+    <meta property="og:title" content="FlipYourCV — Free AI Resume Optimizer" />
+    <meta property="og:description" content="Upload your CV and get a clean, ATS-friendly PDF in seconds, rewritten by AI for the job you want. Free, no sign-up." />
+    <meta property="og:image" content="https://www.flipyourcv.tech/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FlipYourCV — Land more interviews. Free AI resume optimizer." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FlipYourCV — Free AI Resume Optimizer" />
+    <meta name="twitter:description" content="Upload your CV and get a clean, ATS-friendly PDF in seconds. Free, no sign-up." />
+    <meta name="twitter:image" content="https://www.flipyourcv.tech/og-image.jpg" />
+
+    <!-- Structured data for Google (kept in sync with the on-page FAQ) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "FlipYourCV",
+          "url": "https://www.flipyourcv.tech/",
+          "description": "Free AI resume optimizer that turns your CV into a clean, ATS-friendly PDF.",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web, Android",
+          "inLanguage": ["en", "ar"],
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            { "@type": "Question", "name": "Is this resume optimizer really free?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes, the ATS formatting and optimization tool is completely free to use." } },
+            { "@type": "Question", "name": "Do I need to create an account to use the service?",
+              "acceptedAnswer": { "@type": "Answer", "text": "No account is required. Upload your CV, optimize it, and download the PDF immediately." } },
+            { "@type": "Question", "name": "Are my personal details saved on your servers?",
+              "acceptedAnswer": { "@type": "Answer", "text": "No. Your file is read on your device, and only the CV text is sent to our AI provider (Groq) to rewrite it. We don't save your CV in any database or file, and we never sell your data." } },
+            { "@type": "Question", "name": "Which formats are supported for upload?",
+              "acceptedAnswer": { "@type": "Answer", "text": "You can upload your resume as a PDF, Word (DOCX) or plain text (TXT) file, or paste the text directly." } }
+          ]
+        }
+      ]
+    }
+    </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2579012016746124" crossorigin="anonymous"></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   </head>
@@ -17,10 +72,10 @@
         <p>An Applicant Tracking System (ATS) is a software application that enables the electronic handling of recruitment needs. Over 98% of Fortune 500 companies use ATS software to filter resumes. If your CV is not formatted correctly, or lacks the exact keywords from the job description, the ATS will automatically reject it before a human ever sees it.</p>
         
         <h2>Why Traditional Resumes Fail</h2>
-        <p>Many job seekers use complex templates, multiple columns, images, and unique fonts to stand out. While visually appealing to a human, these elements confuse ATS parsing algorithms. Our AI Optimizer strips away unreadable formatting and rebuilds your resume in a clean, linear textual format that scores beautifully on ATS parsers.</p>
+        <p>Many job seekers use complex templates, multiple columns, images, and unique fonts to stand out. While visually appealing to a human, these elements confuse ATS parsing algorithms. Our AI Optimizer strips away unreadable formatting and rebuilds your resume in a clean, single-column text format that ATS parsers can read reliably.</p>
         
         <h2>How Our AI Keyword Optimization Works</h2>
-        <p>By analyzing the target job title you provide, our AI contextualizes your experience and ensures that industry-standard terminology is appropriately highlighted. This guarantees that when the recruiter searches their database for specific skills, your profile ranks at the top.</p>
+        <p>By analyzing the target job title you provide, our AI contextualizes your experience and makes sure industry-standard terms are highlighted, so your profile is more likely to show up when recruiters search their database for specific skills.</p>
         
         <h2>Frequently Asked Questions</h2>
         <h3>Is this resume optimizer really free?</h3>
@@ -30,7 +85,7 @@
         <p>No account is required. Simply upload your CV, optimize it, and download the resulting PDF immediately.</p>
         
         <h3>Are my personal details saved on your servers?</h3>
-        <p>Absolutely not. We process your resume entirely in memory for the duration of the conversion. Once your optimized PDF is generated, all data is discarded immediately.</p>
+        <p>No. Your file is read on your device, and only the CV text is sent to our AI provider (Groq) to rewrite it. We don't save your CV in any database or file, and we never sell your data. <a href="/privacy.html">Privacy Policy</a></p>
       </div>
     </noscript>
     <div id="root"></div>
