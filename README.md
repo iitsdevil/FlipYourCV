@@ -1,4 +1,4 @@
-# ATS.CV — AI Resume Optimizer
+# An AI Resume Optimizer
 
 Convert any CV (PDF, DOCX, TXT) into an ATS-optimized resume using AI (Groq + LLaMA 3.3 70B).
 
