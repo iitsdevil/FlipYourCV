@@ -6,6 +6,7 @@ import crypto from "crypto";
 const ALLOWED_ORIGINS = [
   "https://flipyourcv.tech",
   "https://www.flipyourcv.tech",
+  "https://app.flipyourcv.tech", // Android/iOS app (Capacitor WebView origin)
 ];
 
 function setCorsHeaders(req, res) {
@@ -14,7 +15,7 @@ function setCorsHeaders(req, res) {
     res.setHeader("Access-Control-Allow-Origin", origin);
   }
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-app-origin");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-app-origin, x-app-timestamp, x-app-signature");
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -315,9 +316,11 @@ ${cvText}
         "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        // llama-3.3-70b-versatile was retired by Groq
+        model: "openai/gpt-oss-120b",
+        reasoning_effort: "low",
         messages: [{ role: "user", content: prompt }],
-        max_tokens: 4500,
+        max_tokens: 8000, // includes the model's reasoning tokens
         temperature: 0.5,
         response_format: { type: "json_object" },
       }),
@@ -340,7 +343,10 @@ ${cvText}
     }
 
     const data = await response.json();
-    const text = data.choices?.[0]?.message?.content || "";
+    // gpt-oss emits typographic hyphens/spaces that jsPDF's standard fonts can't draw
+    const text = (data.choices?.[0]?.message?.content || "")
+      .replace(/[‐‑]/g, "-")
+      .replace(/[   ]/g, " ");
 
     if (!text) {
       return res.status(500).json({ error: "Empty response from AI. Please try again." });

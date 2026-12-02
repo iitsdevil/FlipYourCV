@@ -1,7 +1,17 @@
 import { useState, useRef, useEffect } from "react";
 import * as mammoth from "mammoth";
 import jsPDF from "jspdf";
-import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
+// Legacy build includes polyfills (e.g. Promise.withResolvers) for older
+// Android WebViews and browsers; the modern build needs Chrome 119+.
+import pdfWorkerUrl from "pdfjs-dist/legacy/build/pdf.worker.mjs?url";
+import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
+import { Clipboard } from "@capacitor/clipboard";
+
+// In the Android/iOS app there is no same-origin server, so API calls go to the live site.
+const IS_NATIVE = Capacitor.isNativePlatform();
+const API_BASE = IS_NATIVE ? "https://www.flipyourcv.tech" : "";
 
 
 const STYLES = `
@@ -475,7 +485,16 @@ function generatePDF(data) {
     }
   }
 
-  doc.save("ats-optimized-cv.pdf");
+  return savePDF(doc, "ats-optimized-cv.pdf");
+}
+
+// Browsers download the file directly. In the app, write it to the cache
+// and open the share sheet so the user can save it or send it anywhere.
+async function savePDF(doc, fileName) {
+  if (!IS_NATIVE) { doc.save(fileName); return; }
+  const base64 = doc.output("datauristring").split(",")[1];
+  const { uri } = await Filesystem.writeFile({ path: fileName, data: base64, directory: Directory.Cache });
+  await Share.share({ title: fileName, files: [uri], dialogTitle: "Save or share your CV" });
 }
 
 // ─── Toast Container ─────────────────────────────────────────────────────────
@@ -689,6 +708,7 @@ export default function App() {
 
   // Push AdSense ad after component mounts (required in React SPAs)
   useEffect(() => {
+    if (IS_NATIVE) return; // AdSense is not permitted inside apps
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) { }
   }, []);
 
@@ -728,7 +748,7 @@ export default function App() {
       return res.value;
     }
     if (ext === "pdf") {
-      const pdfjsLib = await import("pdfjs-dist");
+      const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
       pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
       const buf = await f.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
@@ -780,7 +800,7 @@ export default function App() {
         .map(b => b.toString(16).padStart(2, "0"))
         .join("");
 
-      const response = await fetch("/api/convert", {
+      const response = await fetch(`${API_BASE}/api/convert`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -830,7 +850,8 @@ export default function App() {
       "", "LANGUAGES",
       ...(result.languages || []).map(l => `${l.language} — ${l.level}`),
     ].filter(l => l !== undefined).join("\n");
-    navigator.clipboard.writeText(lines).then(() => {
+    const write = IS_NATIVE ? Clipboard.write({ string: lines }) : navigator.clipboard.writeText(lines);
+    write.then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     });
@@ -986,7 +1007,7 @@ export default function App() {
                     </div>
                   )}
                   <div className="output-actions" style={{ flexDirection: lang === 'ar' ? "row-reverse" : "row" }}>
-                    <button className="btn-action highlight" onClick={() => generatePDF(result)}>⬇ {t("download")}</button>
+                    <button className="btn-action highlight" onClick={() => Promise.resolve(generatePDF(result)).catch(e => { if (!/cancel/i.test(e?.message || "")) showToast("Error: " + e.message); })}>⬇ {t("download")}</button>
                     <button className="btn-action" onClick={copyAsText}>{copied ? `✓ ${t("copied")}` : `⎘ ${t("copy")}`}</button>
                     <button className="btn-action primary" onClick={reset}>{t("remove")}</button>
                   </div>
@@ -1044,14 +1065,16 @@ export default function App() {
         </div>
 
         {/* ── AD SLOT ── */}
-        <div className="ad-slot">
-          <ins className="adsbygoogle"
-            style={{ display: "block" }}
-            data-ad-client="ca-pub-2579012016746124"
-            data-ad-slot="auto"
-            data-ad-format="auto"
-            data-full-width-responsive="true" />
-        </div>
+        {!IS_NATIVE && (
+          <div className="ad-slot">
+            <ins className="adsbygoogle"
+              style={{ display: "block" }}
+              data-ad-client="ca-pub-2579012016746124"
+              data-ad-slot="auto"
+              data-ad-format="auto"
+              data-full-width-responsive="true" />
+          </div>
+        )}
 
         {/* ── CONTACT SECTION — edit the details below ── */}
         <div className={`contact ${lang === 'ar' ? 'ar-center' : ''}`} style={{ textAlign: "center", direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
