@@ -44,10 +44,14 @@ async function isRateLimited(ip) {
   if (redis) {
     try {
       const key = `rate_limit:${ip}`;
-      const count = await redis.incr(key);
-      if (count === 1) {
-        await redis.expire(key, RATE_WINDOW_MS / 1000);
-      }
+      // INCR and EXPIRE run as one atomic transaction, so a key can never be
+      // left without a TTL (which would lock that IP out permanently).
+      // "NX" only sets the TTL when the key has none, so the window isn't extended.
+      const [count] = await redis
+        .multi()
+        .incr(key)
+        .expire(key, RATE_WINDOW_MS / 1000, "NX")
+        .exec();
       return count > RATE_LIMIT;
     } catch (e) {
       console.error("Redis error, falling back to local map", e);
@@ -128,7 +132,21 @@ function validateAIResponse(parsed) {
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Top-level guard: any unexpected error becomes a controlled 500 instead of an
+// unhandled promise rejection. Only the error's name is logged, never its
+// message (which could contain CV text).
 export default async function handler(req, res) {
+  try {
+    return await handleRequest(req, res);
+  } catch (error) {
+    console.error("Unhandled error:", error?.name || "Error");
+    if (!res.headersSent) {
+      return res.status(500).json({ error: "Something went wrong. Please try again." });
+    }
+  }
+}
+
+async function handleRequest(req, res) {
   // ── CORS ──────────────────────────────────────────────────────────────────
   setCorsHeaders(req, res);
 
@@ -161,6 +179,13 @@ export default async function handler(req, res) {
   // Prevent replay attacks (valid for 60 seconds)
   if (Math.abs(Date.now() - parseInt(appTimestamp)) > 60000) {
     return res.status(403).json({ error: "Request expired. Please refresh and try again." });
+  }
+
+  // Reject non-text fields before they are used anywhere (a JSON object here
+  // used to throw a TypeError in the signature step below).
+  const isOptionalString = (v) => v === undefined || v === null || typeof v === "string";
+  if (!isOptionalString(req.body?.cvText) || !isOptionalString(req.body?.jobTitle)) {
+    return res.status(400).json({ error: "Invalid request body." });
   }
 
   const cvTextBody = req.body?.cvText || "";
@@ -228,7 +253,11 @@ export default async function handler(req, res) {
     });
     const turnstileData = await turnstileRes.json();
     if (!turnstileData.success || turnstileData.action !== "cv_conversion") {
-      console.error("Turnstile verification failed:", turnstileData);
+      console.error("Turnstile verification failed:", {
+        success: turnstileData.success,
+        action: turnstileData.action,
+        errorCodes: turnstileData["error-codes"],
+      });
       return res.status(403).json({ error: "Security check failed. Please try again." });
     }
   } catch (e) {
@@ -332,7 +361,13 @@ ${cvText}
 
     if (!response.ok) {
       const err = await response.json().catch(() => ({}));
-      console.error("Groq API error:", err);
+      // Log only non-content fields: a provider error body can echo the
+      // generated CV (names, emails, phones), which must never reach logs.
+      console.error("Groq API error:", {
+        status: response.status,
+        code: err?.error?.code,
+        type: err?.error?.type,
+      });
       if (response.status === 401) {
         return res.status(500).json({
           error: "AI service authentication failed. Please contact support.",
@@ -373,7 +408,9 @@ ${cvText}
 
     return res.status(200).json({ result: validated });
   } catch (error) {
-    console.error("Server error:", error);
+    // Log the error type only: e.g. a JSON.parse SyntaxError message includes
+    // a snippet of the model output, which is a rewrite of the visitor's CV.
+    console.error("Server error:", error?.name || "Error");
     // Never leak internal error details to the client
     return res.status(500).json({ error: "Something went wrong. Please try again." });
   }
