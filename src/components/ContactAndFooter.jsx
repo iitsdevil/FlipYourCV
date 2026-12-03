@@ -30,9 +30,7 @@ export default function ContactAndFooter({ t, lang }) {
 
       <div className="footer" style={{ direction: "ltr", textAlign: "center" }}>
         <div>{t("footerText")}</div>
-        <div style={{ marginTop: 6 }}><a href="/privacy.html" className="footer-link">{t("privacyLink")}</a></div>
-        <div style={{ marginTop: 4, opacity: 0.7 }}>Made by Atlas</div>
-      </div>
+        <div style={{ marginTop: 6 }}><a href="/privacy.html" className="footer-link">{t("privacyLink")}</a></div>      </div>
     </>
   );
 }
