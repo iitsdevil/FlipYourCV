@@ -16,16 +16,18 @@ export function Hero({ t }) {
 // Shows what the tool does: plain wording in, professional wording out.
 export function BeforeAfter({ t }) {
   return (
-    <figure className="demo">
-      <figcaption>{t("demoTitle")}</figcaption>
-      {[1, 2].map(n => (
-        <div className="demo-pair" key={n}>
-          <p className="demo-before"><span>{t("demoBefore")}</span>{t(`demo${n}a`)}</p>
-          <p className="demo-after"><span>{t("demoAfter")}</span>{t(`demo${n}b`)}</p>
-        </div>
-      ))}
+    <section className="section">
+      <h2>{t("demoTitle")}</h2>
+      <div className="demo-pairs">
+        {[1, 2].map(n => (
+          <div className="demo-pair" key={n}>
+            <p className="demo-before"><span>{t("demoBefore")}</span>{t(`demo${n}a`)}</p>
+            <p className="demo-after"><span>{t("demoAfter")}</span>{t(`demo${n}b`)}</p>
+          </div>
+        ))}
+      </div>
       <p className="demo-note">{t("demoNote")}</p>
-    </figure>
+    </section>
   );
 }
 

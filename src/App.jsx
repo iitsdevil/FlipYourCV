@@ -8,6 +8,7 @@ import { cvToPlainText, copyToClipboard } from "./lib/cvText.js";
 import ToastContainer from "./components/ToastContainer.jsx";
 import Header from "./components/Header.jsx";
 import { Hero, BeforeAfter, HowItWorks } from "./components/Hero.jsx";
+import AtsDemo from "./components/AtsDemo.jsx";
 import UploadPanel from "./components/UploadPanel.jsx";
 import ResultsPanel from "./components/ResultsPanel.jsx";
 import GuideAndFAQ from "./components/GuideAndFAQ.jsx";
@@ -190,10 +191,9 @@ export default function App() {
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       <Header lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
       <main className="app">
-        {/* On phones the example moves below the tool (see .top in styles.js) */}
         <div className="top">
           <Hero t={t} />
-          <BeforeAfter t={t} />
+          <AtsDemo t={t} />
           <div className="tool">
             <UploadPanel
               t={t}
@@ -211,6 +211,7 @@ export default function App() {
           </div>
         </div>
 
+        <BeforeAfter t={t} />
         <HowItWorks t={t} />
         <GuideAndFAQ t={t} />
         <ContactAndFooter t={t} />
