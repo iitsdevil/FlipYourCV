@@ -18,51 +18,51 @@ export default function AtsDemo({ t }) {
   return (
     <div className="ats-demo" role="group" aria-label={t("adLabel")}>
       {/* The picture is decorative: the step buttons and caption say the same in words */}
-      <div className={`ad-stage ad-step${step}`} aria-hidden="true">
-        <div className="ad-sheet ad-old">
-          <div className="ad-side">
-            <div className="ad-photo"><UserIcon size={20} /></div>
+      <div className={`flip-stage flip-step${step}`} aria-hidden="true">
+        <div className="flip-sheet flip-old">
+          <div className="flip-side">
+            <div className="flip-photo"><UserIcon size={20} /></div>
             <b>{t("adSkills")}</b>
             <div>Excel</div><i />
             <div>Word</div><i />
           </div>
-          <div className="ad-main">
-            <b className="ad-name">{t("adName")}</b>
-            <div className="ad-role">{t("adJob")}</div>
+          <div className="flip-main">
+            <b className="flip-name">{t("adName")}</b>
+            <div className="flip-role">{t("adJob")}</div>
             <b>{t("adJob")}</b>
             <div>{t("adCompany")}</div>
             <div>{t("adDuty1")}</div>
             <div>{t("adDuty2")}</div>
           </div>
         </div>
-        <div className="ad-sheet ad-new">
-          <b className="ad-name">{t("adName")}</b>
-          <div className="ad-head">{t("adExperience")}</div>
+        <div className="flip-sheet flip-new">
+          <b className="flip-name">{t("adName")}</b>
+          <div className="flip-head">{t("adExperience")}</div>
           <b>{t("adJob")}</b>
           <div>{t("adCompany")}</div>
           <div>• {t("adDuty1")}</div>
           <div>• {t("adDuty2")}</div>
-          <div className="ad-head">{t("adSkills")}</div>
+          <div className="flip-head">{t("adSkills")}</div>
           <div>Excel, Word</div>
         </div>
-        <div className="ad-scan" />
-        <div className="ad-seen"><span>{t("adSeenLabel")}</span>{t("adSeen")}</div>
-        <div className="ad-ok"><CheckIcon size={14} />{t("adOk")}</div>
+        <div className="flip-scan" />
+        <div className="flip-seen"><span>{t("adSeenLabel")}</span>{t("adSeen")}</div>
+        <div className="flip-ok"><CheckIcon size={14} />{t("adOk")}</div>
       </div>
 
-      <div className="ad-controls">
+      <div className="flip-controls">
         {STEPS.map(n => (
           <button type="button" key={n} aria-pressed={step === n} onClick={() => { setPlaying(false); setStep(n); }}>
             {t(`adStep${n}`)}
           </button>
         ))}
-        <button type="button" className="ad-play" onClick={() => setPlaying(p => !p)} aria-label={t(playing ? "adPause" : "adPlay")}>
+        <button type="button" className="flip-play" onClick={() => setPlaying(p => !p)} aria-label={t(playing ? "adPause" : "adPlay")}>
           {playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
         </button>
       </div>
 
       {/* All captions share one grid cell, so the page never jumps when the text changes */}
-      <div className="ad-captions">
+      <div className="flip-captions">
         {STEPS.map(n => <p key={n} className={step === n ? "is-on" : ""}>{t(`adCaption${n}`)}</p>)}
       </div>
     </div>
