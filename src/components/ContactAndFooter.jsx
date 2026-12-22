@@ -26,7 +26,11 @@ export default function ContactAndFooter({ t }) {
 
       <footer className="footer">
         <span>{t("footerText")}</span>
-        <a href="/privacy.html">{t("privacyLink")}</a>
+        <span>
+          <a href="/terms.html">{t("termsLink")}</a>
+          {" · "}
+          <a href="/privacy.html">{t("privacyLink")}</a>
+        </span>
       </footer>
     </>
   );

@@ -80,6 +80,53 @@ async function isRateLimited(ip) {
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ─── Daily limit: 3 finished CVs per internet connection per 24 hours ────────
+const DAILY_LIMIT = 3;
+const DAY_SECONDS = 24 * 60 * 60;
+const dailyMap = new Map(); // fallback without Redis: { key -> { count, expires } }
+
+// One home IPv6 connection owns a whole /64 block of addresses, so the block is
+// counted, not the single address. IPv4 addresses are used as they are.
+function connectionId(ip) {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head, tail] = ip.toLowerCase().split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const zeros = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  return [...left, ...Array(zeros).fill("0"), ...right]
+    .slice(0, 4)
+    .map((part) => part.replace(/^0+(?=.)/, ""))
+    .join(":");
+}
+
+// Reserves one of today's CVs. Returns null when none are left, otherwise a
+// function that gives the CV back (called when the conversion fails).
+async function reserveDailyCv(ip) {
+  const key = `daily_limit:${connectionId(ip)}`;
+  if (redis) {
+    try {
+      const giveBack = async () => {
+        try { await redis.decr(key); } catch (e) { console.error("Redis error:", e?.name || "Error"); }
+      };
+      const [count] = await redis.multi().incr(key).expire(key, DAY_SECONDS, "NX").exec();
+      if (count <= DAILY_LIMIT) return giveBack;
+      await giveBack(); // a refused attempt must not use up a CV
+      return null;
+    } catch (e) {
+      console.error("Redis error, falling back to local map:", e?.name || "Error");
+    }
+  }
+
+  const now = Date.now();
+  for (const [k, entry] of dailyMap) if (entry.expires <= now) dailyMap.delete(k);
+  const entry = dailyMap.get(key) || { count: 0, expires: now + DAY_SECONDS * 1000 };
+  if (entry.count >= DAILY_LIMIT) return null;
+  entry.count++;
+  dailyMap.set(key, entry);
+  return async () => { entry.count--; };
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 // ─── Input sanitization ──────────────────────────────────────────────────────
 function sanitizeInput(text, maxLength = 20000) {
   if (typeof text !== "string") return "";
@@ -138,9 +185,11 @@ function validateAIResponse(raw) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Groq helpers ────────────────────────────────────────────────────────────
-function askGroq(messages) {
+// The time limits add up to less than maxDuration in vercel.json (60s)
+function askGroq(messages, timeoutMs) {
   return fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
@@ -290,6 +339,7 @@ async function handleRequest(req, res) {
   try {
     const turnstileRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
+      signal: AbortSignal.timeout(8000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         secret: turnstileSecret,
@@ -311,6 +361,17 @@ async function handleRequest(req, res) {
     // Fail closed to prevent bypass
     return res.status(503).json({ error: "Security check service unavailable. Please try again later." });
   }
+  // ───────────────────────────────────────────────────────────────────────────
+
+  // ── Daily limit (after the human check, so bots can't use up a visitor's CVs) ──
+  const giveBackDailyCv = await reserveDailyCv(clientIp);
+  if (!giveBackDailyCv) {
+    return res.status(429).json({
+      error: `This internet connection has used its ${DAILY_LIMIT} free CVs for today. Please come back in 24 hours.`,
+      code: "daily_limit",
+    });
+  }
+  let finished = false;
   // ───────────────────────────────────────────────────────────────────────────
 
   // ── Build prompt with XML delimiters to resist prompt injection ─────────
@@ -391,7 +452,7 @@ ${cvText}
 
   try {
     const messages = [{ role: "user", content: prompt }];
-    const response = await askGroq(messages);
+    const response = await askGroq(messages, 30000);
 
     if (!response.ok) {
       const err = await response.json().catch(() => ({}));
@@ -426,32 +487,37 @@ ${cvText}
     // If the AI stated numbers the CV doesn't contain, let it correct itself once
     const invented = findInventedNumbers(result, cvText);
     if (invented.length > 0) {
-      const retry = await askGroq([
-        ...messages,
-        { role: "assistant", content: text },
-        {
-          role: "user",
-          content: `These lines contain numbers that are not in the CV:\n${invented.map((l) => `- ${l}`).join("\n")}\nRewrite them using only facts from the CV, without those numbers. Return the full corrected JSON only.`,
-        },
-      ]);
-      if (retry.ok) {
-        try {
-          result = validateAIResponse(parseModelJson(await readGroqText(retry)));
-        } catch {
-          // Keep the first answer; the check below still cleans it
-        }
+      try {
+        const retry = await askGroq([
+          ...messages,
+          { role: "assistant", content: text },
+          {
+            role: "user",
+            content: `These lines contain numbers that are not in the CV:\n${invented.map((l) => `- ${l}`).join("\n")}\nRewrite them using only facts from the CV, without those numbers. Return the full corrected JSON only.`,
+          },
+        ], 15000);
+        if (retry.ok) result = validateAIResponse(parseModelJson(await readGroqText(retry)));
+      } catch {
+        // Failed or too slow: keep the first answer; the check below still cleans it
       }
     }
 
     // Whatever still isn't backed by the submitted CV is removed
     result = removeUnsupported(result, cvText);
 
+    finished = true;
     return res.status(200).json({ result });
   } catch (error) {
+    if (error?.name === "TimeoutError") {
+      console.error("Groq API timeout");
+      return res.status(504).json({ error: "The AI is taking too long. Please try again in a minute.", code: "ai_timeout" });
+    }
     // Log the error type only: e.g. a JSON.parse SyntaxError message includes
     // a snippet of the model output, which is a rewrite of the visitor's CV.
     console.error("Server error:", error?.name || "Error");
     // Never leak internal error details to the client
     return res.status(500).json({ error: "Something went wrong. Please try again." });
+  } finally {
+    if (!finished) await giveBackDailyCv(); // only finished CVs count
   }
 }

@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/convert.js": { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/(.*)",

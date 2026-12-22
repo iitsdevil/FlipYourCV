@@ -120,6 +120,7 @@ export default function App() {
     if (!turnstileToken) { showToast("Please complete the security check."); return; }
     setLoading(true); setResult(null);
     let msgIdx = 0;
+    let timeout;
     const messages = LOADING_MESSAGES[lang];
     setLoadingMsg(messages[0]);
     const interval = setInterval(() => { msgIdx = (msgIdx + 1) % messages.length; setLoadingMsg(messages[msgIdx]); }, 2000);
@@ -134,10 +135,15 @@ export default function App() {
       const offlineMsg = lang === "ar"
         ? "تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت وحاول مرة أخرى."
         : "Couldn't reach the server. Check your internet connection and try again.";
+      const errorTexts = { daily_limit: t("errDailyLimit"), ai_timeout: t("errTimeout") };
       let response;
+      // Never leave the visitor waiting forever; the server itself gives up within 60s
+      const controller = new AbortController();
+      timeout = setTimeout(() => controller.abort(), 70000);
       try {
         response = await fetch(`${API_BASE}/api/convert`, {
           method: "POST",
+          signal: controller.signal,
           headers: {
             "Content-Type": "application/json",
             "x-app-timestamp": timestamp,
@@ -146,16 +152,17 @@ export default function App() {
           body: JSON.stringify({ cvText: cvContent, jobTitle, turnstileToken }),
         });
       } catch {
-        throw new Error(offlineMsg); // network failure / blocked request
+        throw new Error(controller.signal.aborted ? errorTexts.ai_timeout : offlineMsg); // network failure / blocked request
       }
       // A non-JSON reply means the request never reached our API (proxy, outage, etc.)
       const data = await response.json().catch(() => { throw new Error(offlineMsg); });
-      if (!response.ok) throw new Error(data.error || "Something went wrong");
+      if (!response.ok) throw new Error(errorTexts[data.code] || data.error || "Something went wrong");
       setResult(data.result);
     } catch (e) {
       showToast(e.message);
     } finally {
       clearInterval(interval);
+      clearTimeout(timeout);
       setLoading(false);
       // A Turnstile token can only be used once: get a fresh one after each attempt
       setTurnstileToken("");
