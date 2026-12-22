@@ -7,7 +7,7 @@ import { extractText } from "./lib/extractText.js";
 import { cvToPlainText, copyToClipboard } from "./lib/cvText.js";
 import ToastContainer from "./components/ToastContainer.jsx";
 import Header from "./components/Header.jsx";
-import { Hero, HowItWorks, TrustBadges } from "./components/Hero.jsx";
+import { Hero, BeforeAfter, HowItWorks } from "./components/Hero.jsx";
 import UploadPanel from "./components/UploadPanel.jsx";
 import ResultsPanel from "./components/ResultsPanel.jsx";
 import GuideAndFAQ from "./components/GuideAndFAQ.jsx";
@@ -120,8 +120,9 @@ export default function App() {
     if (!turnstileToken) { showToast("Please complete the security check."); return; }
     setLoading(true); setResult(null);
     let msgIdx = 0;
-    setLoadingMsg(LOADING_MESSAGES[0]);
-    const interval = setInterval(() => { msgIdx = (msgIdx + 1) % LOADING_MESSAGES.length; setLoadingMsg(LOADING_MESSAGES[msgIdx]); }, 2000);
+    const messages = LOADING_MESSAGES[lang];
+    setLoadingMsg(messages[0]);
+    const interval = setInterval(() => { msgIdx = (msgIdx + 1) % messages.length; setLoadingMsg(messages[msgIdx]); }, 2000);
     try {
       // Request signature checked by api/convert.js (sha256 of cvText + jobTitle + timestamp)
       const timestamp = Date.now().toString();
@@ -180,18 +181,15 @@ export default function App() {
     <>
       <style>{STYLES}</style>
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
-      <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <Header t={t} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
-
-        {/* top-section: on phones its children are reordered so the tool comes right after the hero */}
-        <div className="top-section">
-          <Hero t={t} lang={lang} />
-          <HowItWorks t={t} lang={lang} />
-          <TrustBadges t={t} lang={lang} />
-
-          <div className="main-grid" style={{ direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
+      <Header lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
+      <main className="app">
+        {/* On phones the example moves below the tool (see .top in styles.js) */}
+        <div className="top">
+          <Hero t={t} />
+          <BeforeAfter t={t} />
+          <div className="tool">
             <UploadPanel
-              t={t} lang={lang}
+              t={t}
               file={file} extracting={extracting} dragging={dragging} setDragging={setDragging}
               onFile={handleFile} fileInputRef={fileInputRef}
               rawText={rawText} setRawText={setRawText} jobTitle={jobTitle} setJobTitle={setJobTitle}
@@ -199,16 +197,17 @@ export default function App() {
               loading={loading} onConvert={convert} onReset={reset}
             />
             <ResultsPanel
-              t={t} lang={lang}
+              t={t}
               loading={loading} loadingMsg={loadingMsg} result={result} displayScore={displayScore} copied={copied}
               onDownload={download} onCopy={copyAsText} onReset={reset}
             />
           </div>
         </div>
 
-        <GuideAndFAQ t={t} lang={lang} />
-        <ContactAndFooter t={t} lang={lang} />
-      </div>
+        <HowItWorks t={t} />
+        <GuideAndFAQ t={t} />
+        <ContactAndFooter t={t} />
+      </main>
     </>
   );
 }

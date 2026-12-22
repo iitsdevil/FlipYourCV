@@ -94,7 +94,11 @@ function sanitizeInput(text, maxLength = 20000) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Response schema validation ──────────────────────────────────────────────
-function validateAIResponse(parsed) {
+// Only objects are kept from lists, so a null entry can't crash the request
+const objectsIn = (list) => (Array.isArray(list) ? list.filter(e => e && typeof e === "object") : []);
+
+function validateAIResponse(raw) {
+  const parsed = raw && typeof raw === "object" ? raw : {};
   // Ensure the response has the expected shape, fill missing fields with defaults
   return {
     name: typeof parsed.name === "string" ? parsed.name : "",
@@ -103,30 +107,30 @@ function validateAIResponse(parsed) {
     location: typeof parsed.location === "string" ? parsed.location : "",
     linkedin: typeof parsed.linkedin === "string" ? parsed.linkedin : "",
     summary: typeof parsed.summary === "string" ? parsed.summary : "",
-    experience: Array.isArray(parsed.experience) ? parsed.experience.map(e => ({
+    experience: objectsIn(parsed.experience).map(e => ({
       title: typeof e.title === "string" ? e.title : "",
       company: typeof e.company === "string" ? e.company : "",
       duration: typeof e.duration === "string" ? e.duration : "",
       bullets: Array.isArray(e.bullets) ? e.bullets.filter(b => typeof b === "string") : [],
-    })) : [],
-    education: Array.isArray(parsed.education) ? parsed.education.map(e => ({
+    })),
+    education: objectsIn(parsed.education).map(e => ({
       degree: typeof e.degree === "string" ? e.degree : "",
       institution: typeof e.institution === "string" ? e.institution : "",
       year: typeof e.year === "string" ? String(e.year) : "",
-    })) : [],
+    })),
     skills: Array.isArray(parsed.skills) ? parsed.skills.filter(s => typeof s === "string") : [],
     certifications: Array.isArray(parsed.certifications) ? parsed.certifications.filter(c => typeof c === "string") : [],
-    languages: Array.isArray(parsed.languages) ? parsed.languages.map(l => ({
+    languages: objectsIn(parsed.languages).map(l => ({
       language: typeof l.language === "string" ? l.language : "",
       level: typeof l.level === "string" ? l.level : "",
-    })) : [],
+    })),
     hobbies: Array.isArray(parsed.hobbies) ? parsed.hobbies.filter(h => typeof h === "string") : [],
-    references: Array.isArray(parsed.references) ? parsed.references.map(r => ({
+    references: objectsIn(parsed.references).map(r => ({
       name: typeof r.name === "string" ? r.name : "",
       title: typeof r.title === "string" ? r.title : "",
       company: typeof r.company === "string" ? r.company : "",
       contact: typeof r.contact === "string" ? r.contact : "",
-    })) : [],
+    })),
     score: typeof parsed.score === "number" ? Math.min(100, Math.max(0, Math.round(parsed.score))) : 0,
     tips: Array.isArray(parsed.tips) ? parsed.tips.filter(t => typeof t === "string") : [],
   };
@@ -217,8 +221,9 @@ async function handleRequest(req, res) {
     return res.status(403).json({ error: "Missing required security signatures." });
   }
 
-  // Prevent replay attacks (valid for 60 seconds)
-  if (Math.abs(Date.now() - parseInt(appTimestamp)) > 60000) {
+  // Prevent replay attacks (valid for 60 seconds). Written so a non-numeric
+  // timestamp (NaN) is rejected too.
+  if (!(Math.abs(Date.now() - Number(appTimestamp)) <= 60000)) {
     return res.status(403).json({ error: "Request expired. Please refresh and try again." });
   }
 
@@ -372,9 +377,9 @@ Writing:
 - Rewrite each duty as one clear, professional bullet starting with a strong action verb. Keep one bullet per duty in the CV.
 - ALWAYS keep every number, percentage and result the CV does state ("cut costs by 15%" must still say 15%).
 - In Arabic, start bullets with a verbal noun (إعداد، متابعة، إدارة), not a conjugated verb.
-- Use standard industry wording for what the person actually did, so ATS systems recognize it. Example: "worked the till" can become "Operated the till and processed customer payments".
+- Use standard industry wording for what the person actually did, so ATS systems recognize it. Example: "worked the cash register" can become "Operated the cash register and processed customer payments".
 - The summary has 2-3 sentences. It may name the target role as the person's goal, but must not claim experience in it.
-- Skills are short items the CV states, plus everyday skills its duties directly prove (e.g. operating a till proves "Cash handling" and "Customer service"). Usually 3-10 items. Never list software, tools or standards the CV does not name.
+- Skills are short items the CV states, plus everyday skills its duties directly prove (e.g. operating a cash register proves "Cash handling" and "Customer service"). Usually 3-10 items. Never list software, tools or standards the CV does not name.
 - Extract ALL experience, education, languages, certifications and references that are in the CV, keeping the dates as written.
 - Score is your estimate of ATS compatibility out of 100.
 - Tips: 3 specific suggestions. Where a real number would make a bullet stronger, ask the person to add their own (e.g. "How many customers did you serve per shift?"). If the target role usually needs a skill the CV lacks, suggest adding it only if they really have it.

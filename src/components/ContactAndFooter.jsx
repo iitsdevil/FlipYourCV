@@ -1,7 +1,8 @@
 import { IS_NATIVE } from "../config.js";
+import { MailIcon } from "./Icons.jsx";
 
 // Ad slot (website only), "Get in touch" section, and the footer.
-export default function ContactAndFooter({ t, lang }) {
+export default function ContactAndFooter({ t }) {
   return (
     <>
       {/* ── AD SLOT ── */}
@@ -16,21 +17,17 @@ export default function ContactAndFooter({ t, lang }) {
         </div>
       )}
 
-      {/* ── CONTACT SECTION — edit the details below ── */}
-      <div className={`contact ${lang === 'ar' ? 'ar-center' : ''}`} style={{ textAlign: "center", direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
-        <div className="contact-label" style={{ direction: "ltr" }}>// get in touch</div>
-        <h2>{lang === 'ar' ? 'دعنا' : 'Get in'} <span>{lang === 'ar' ? 'نتواصل' : 'touch'}</span></h2>
-        <p>{lang === 'ar' ? 'هل لديك سؤال، اقتراح، أو تريد فقط إلقاء التحية؟ لا تتردد في التواصل معي — يسعدني سماع رأيك.' : 'Have a question, feedback, or just want to say hi? Feel free to reach out — I\'d love to hear from you.'}</p>
-        <div className="contact-links" style={{ justifyContent: "center", flexDirection: lang === 'ar' ? "row-reverse" : "row" }}>
-          <a className="contact-link" href="mailto:mustafahawwash8@gmail.com" style={{ direction: "ltr", fontWeight: "normal", fontFamily: "'JetBrains Mono', monospace" }}>
-            <span className="icon">✉</span> mustafahawwash8@gmail.com
-          </a>
-        </div>
-      </div>
+      {/* ── CONTACT SECTION — edit the email below ── */}
+      <section className="contact">
+        <h2>{t("contactTitle")}</h2>
+        <p>{t("contactText")}</p>
+        <a className="btn-secondary" href="mailto:mustafahawwash8@gmail.com" dir="ltr"><MailIcon />mustafahawwash8@gmail.com</a>
+      </section>
 
-      <div className="footer" style={{ direction: "ltr", textAlign: "center" }}>
-        <div>{t("footerText")}</div>
-        <div style={{ marginTop: 6 }}><a href="/privacy.html" className="footer-link">{t("privacyLink")}</a></div>      </div>
+      <footer className="footer">
+        <span>{t("footerText")}</span>
+        <a href="/privacy.html">{t("privacyLink")}</a>
+      </footer>
     </>
   );
 }

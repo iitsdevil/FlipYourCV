@@ -1,37 +1,35 @@
-// "The Ultimate Guide to ATS CV Optimization" article and the FAQ.
+// ATS tips, the ATS guide and the FAQ.
 // Keep the FAQ text in sync with the FAQPage structured data in index.html.
-export default function GuideAndFAQ({ t, lang }) {
+export default function GuideAndFAQ({ t }) {
   return (
-    <div className={`pub-content ${lang === 'ar' ? 'ar' : ''}`} style={{ direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
-      <div className="pub-section">
+    <>
+      <section className="section">
+        <h2>{t("atsTipsTitle")}</h2>
+        <dl className="ats-tips">
+          {[1, 2, 3, 4].map(n => <div key={n}><dt>{t(`ats${n}t`)}</dt><dd>{t(`ats${n}d`)}</dd></div>)}
+        </dl>
+      </section>
+
+      <div className="read">
+      <section className="section prose">
         <h2>{t("guideAtsTitle")}</h2>
         <p>{t("guideAtsP1")}</p>
         <h3>{t("guideAtsH1")}</h3>
         <p>{t("guideAtsP2")}</p>
         <h3>{t("guideAtsH2")}</h3>
         <p>{t("guideAtsP3")}</p>
-      </div>
+      </section>
 
-      <div className="pub-section">
+      <section className="section prose">
         <h2>{t("faqTitle")}</h2>
-
-        <div className="faq-item">
-          <h4>{t("faq1Q")}</h4>
-          <p>{t("faq1A")}</p>
-        </div>
-        <div className="faq-item">
-          <h4>{t("faq2Q")}</h4>
-          <p>{t("faq2A")}</p>
-        </div>
-        <div className="faq-item">
-          <h4>{t("faq3Q")}</h4>
-          <p>{t("faq3A")}</p>
-        </div>
-        <div className="faq-item">
-          <h4>{t("faq4Q")}</h4>
-          <p>{t("faq4A")}</p>
-        </div>
+        {[1, 2, 3, 4].map(n => (
+          <details className="faq-item" key={n} open={n === 1}>
+            <summary>{t(`faq${n}Q`)}</summary>
+            <p>{t(`faq${n}A`)}</p>
+          </details>
+        ))}
+      </section>
       </div>
-    </div>
+    </>
   );
 }
