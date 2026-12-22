@@ -21,7 +21,7 @@ export default function ResultsPanel({ t, lang, loading, loadingMsg, result, dis
                 </div>
               </div>
             )}
-            <div style={{ direction: "ltr", textAlign: "left" }}><CVPreview data={result} /></div>
+            <CVPreview data={result} />
             {result.tips?.length > 0 && (
               <div className="tips-list">
                 {result.tips.map((tip, i) => <div className="tip-item" style={{ flexDirection: lang === 'ar' ? "row-reverse" : "row" }} key={i}>{tip}</div>)}

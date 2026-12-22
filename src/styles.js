@@ -98,9 +98,12 @@ export const STYLES = `
   .cv-preview::-webkit-scrollbar { width: 4px; }
   .cv-preview::-webkit-scrollbar-track { background: #f0f0f0; }
   .cv-preview::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+  .cv-preview[dir="ltr"] { text-align: left; }
+  .cv-preview[dir="rtl"] { text-align: right; font-family: 'Cairo', Tahoma, Arial, sans-serif; font-weight: 400; }
+  .cv-preview[dir="rtl"] .cv-section-title { letter-spacing: 0; font-size: 0.85rem; }
   .cv-name { font-size: 1.4rem; font-weight: 700; color: #111; margin-bottom: 4px; }
   .cv-contact { font-size: 0.72rem; color: #555; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .cv-contact span::after { content: '|'; margin-left: 6px; color: #ccc; }
+  .cv-contact span::after { content: '|'; margin-inline-start: 6px; color: #ccc; }
   .cv-contact span:last-child::after { content: ''; }
   .cv-section-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #111; border-bottom: 1.5px solid #111; padding-bottom: 3px; margin: 14px 0 8px; }
   .cv-summary { font-size: 0.78rem; color: #333; line-height: 1.6; }
@@ -109,7 +112,7 @@ export const STYLES = `
   .cv-job-title { font-weight: 700; font-size: 0.82rem; color: #111; }
   .cv-job-company { font-size: 0.78rem; color: #444; }
   .cv-job-duration { font-size: 0.72rem; color: #777; white-space: nowrap; }
-  .cv-bullets { margin: 4px 0 0 16px; }
+  .cv-bullets { margin: 4px 0 0; margin-inline-start: 16px; }
   .cv-bullets li { font-size: 0.76rem; color: #333; margin-bottom: 2px; }
   .cv-edu-row { display: flex; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
   .cv-edu-degree { font-weight: 600; font-size: 0.78rem; }
