@@ -1,4 +1,5 @@
 import { IS_NATIVE } from "../config.js";
+import Coffee from "./Coffee.jsx";
 import { MailIcon } from "./Icons.jsx";
 
 // Ad slot (website only), "Get in touch" section, and the footer.
@@ -22,6 +23,7 @@ export default function ContactAndFooter({ t }) {
         <h2>{t("contactTitle")}</h2>
         <p>{t("contactText")}</p>
         <a className="btn-secondary" href="mailto:mustafahawwash8@gmail.com" dir="ltr"><MailIcon />mustafahawwash8@gmail.com</a>
+        <Coffee t={t} />
       </section>
 
       <footer className="footer">

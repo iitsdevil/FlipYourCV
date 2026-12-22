@@ -5,6 +5,7 @@ const Icon = ({ size = 18, children }) => (
 export const UserIcon = (p) => <Icon {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></Icon>;
 export const PauseIcon = (p) => <Icon {...p}><path d="M9 5v14M15 5v14" /></Icon>;
 export const PlayIcon = (p) => <Icon {...p}><path d="M8 5l11 7-11 7z" /></Icon>;
+export const CoffeeIcon = (p) => <Icon {...p}><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v2M13 3v2" /></Icon>;
 export const UploadIcon = (p) => <Icon {...p}><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></Icon>;
 export const FileIcon = (p) => <Icon {...p}><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z" /><path d="M14 3v4h4M9 13h6M9 17h4" /></Icon>;
 export const LockIcon = (p) => <Icon {...p}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Icon>;

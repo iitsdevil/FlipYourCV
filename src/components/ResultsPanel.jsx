@@ -1,4 +1,5 @@
 import CVPreview from "./CVPreview.jsx";
+import Coffee from "./Coffee.jsx";
 import { isArabicCV } from "../lib/cvLabels.js";
 import { DownloadIcon, CopyIcon, CheckIcon } from "./Icons.jsx";
 
@@ -31,6 +32,7 @@ export default function ResultsPanel({ t, loading, loadingMsg, result, displaySc
               <ul dir={isArabicCV(result) ? "rtl" : "ltr"}>{result.tips.map((tip, i) => <li key={i}>{tip}</li>)}</ul>
             </div>
           )}
+          <Coffee t={t} />
           <button className="btn-quiet start-over" onClick={onReset}>{t("startOver")}</button>
         </>
       ) : (

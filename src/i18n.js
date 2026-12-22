@@ -1,6 +1,9 @@
 // ─── TRANSLATIONS ─────────────────────────────────────────────────────────────
 export const DICT = {
   en: {
+    coffeeButton: "Buy me a coffee", coffeeCopy: "Copy",
+    coffeeHow: "Open your bank or wallet app, choose CliQ, and send any amount to this alias:",
+    coffeeNote: "CliQ works with banks and wallets in Jordan. It's optional, and the site stays free either way. Thank you!",
     adLabel: "How your CV changes",
     adName: "Sara Example",
     adSkills: "Skills",
@@ -72,6 +75,9 @@ export const DICT = {
     faq4A: "You can upload your current resume in PDF, DOCX, or direct TXT format. Our system will extract the raw text and restructure it intelligently."
   },
   ar: {
+    coffeeButton: "ادعمني بفنجان قهوة", coffeeCopy: "نسخ",
+    coffeeHow: "افتح تطبيق البنك أو المحفظة، واختر كليك (CliQ)، وأرسل أي مبلغ إلى هذا الاسم المستعار:",
+    coffeeNote: "تعمل كليك مع البنوك والمحافظ في الأردن. الدعم اختياري، ويبقى الموقع مجانياً في كل الأحوال. شكراً لك!",
     adLabel: "كيف تتغير سيرتك الذاتية",
     adName: "سارة مثال",
     adSkills: "المهارات",

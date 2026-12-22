@@ -235,6 +235,12 @@ export const STYLES = `
   .contact h2 { font-size: 1.6rem; margin-bottom: 6px; }
   .contact p { color: var(--muted); margin-bottom: 18px; }
   .contact .btn-secondary { max-width: 100%; overflow-wrap: anywhere; }
+  .coffee { margin-top: 14px; text-align: center; }
+  .coffee-box { max-width: 420px; margin: 12px auto 0; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem; }
+  .coffee-box p { color: var(--text); margin: 0; }
+  .coffee-alias { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }
+  .coffee-alias strong { font-size: 1.5rem; letter-spacing: 0.08em; user-select: all; }
+  .coffee-box .coffee-note { font-size: 0.85rem; color: var(--muted); }
   .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--muted); }
 
   /* TOASTS */
