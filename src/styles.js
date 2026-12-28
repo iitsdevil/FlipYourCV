@@ -9,7 +9,7 @@ export const STYLES = `
     --good: #1a7f4e; --danger: #c02a2a;
     --radius: 14px; --radius-sm: 9px;
     --shadow: 0 1px 2px rgba(23,22,43,0.05), 0 10px 30px -12px rgba(23,22,43,0.14);
-    --body-font: 'Inter', system-ui, sans-serif; --head-font: 'Space Grotesk', 'Inter', sans-serif;
+    --body-font: 'Inter Variable', system-ui, sans-serif; --head-font: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
   }
   [data-theme="dark"] {
     --bg: #111018; --surface: #1a1924; --surface2: #23222f;
@@ -18,7 +18,7 @@ export const STYLES = `
     --good: #5fd39a; --danger: #ff8d8d;
     --shadow: none;
   }
-  [dir="rtl"] { --body-font: 'Cairo', 'Inter', Tahoma, sans-serif; --head-font: 'Cairo', 'Inter', Tahoma, sans-serif; }
+  [dir="rtl"] { --body-font: 'Cairo Variable', 'Inter Variable', Tahoma, sans-serif; --head-font: 'Cairo Variable', 'Inter Variable', Tahoma, sans-serif; }
 
   /* 'clip' (not 'hidden') stops sideways scroll from wide ads and keeps the sticky header working */
   html, body { overflow-x: clip; }
@@ -39,7 +39,7 @@ export const STYLES = `
   /* HEADER */
   .header { position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border); }
   .header-inner { max-width: 1120px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .logo { display: inline-flex; align-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .logo { display: inline-flex; align-items: center; font-family: 'Space Grotesk Variable', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
   .logo img { border-radius: 8px; margin-right: 10px; }
   .logo span { color: var(--accent); }
   .header-actions { display: flex; gap: 8px; }
@@ -138,6 +138,8 @@ export const STYLES = `
   .char-count.near-limit { color: var(--danger); }
   .field-label { display: block; font-weight: 600; font-size: 0.95rem; margin: 14px 0 6px; }
   .turnstile { display: flex; justify-content: center; min-height: 65px; margin: 14px 0; }
+  .consent { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; font-size: 0.88rem; line-height: 1.5; cursor: pointer; }
+  .consent input { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; accent-color: var(--button); cursor: pointer; }
   .btn-convert { width: 100%; min-height: 50px; font-size: 1.05rem; }
   .hint { font-size: 0.88rem; color: var(--muted); text-align: center; margin-top: 8px; }
   .privacy-note { display: flex; justify-content: center; gap: 6px; margin-top: 12px; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
@@ -157,7 +159,7 @@ export const STYLES = `
   .output-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
   .output-actions .btn-primary { flex: 2 1 180px; } .output-actions .btn-secondary { flex: 1 1 130px; }
   .score-card { display: flex; align-items: center; gap: 18px; padding: 14px 16px; margin-bottom: 14px; background: var(--surface2); border-radius: var(--radius-sm); }
-  .score-num { font-family: 'Space Grotesk', sans-serif; font-size: 2.5rem; font-weight: 700; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .score-num { font-family: 'Space Grotesk Variable', sans-serif; font-size: 2.5rem; font-weight: 700; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
   .score-num small { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
   .score-details { flex: 1; min-width: 0; }
   .score-details h3 { font-size: 0.95rem; }
@@ -177,7 +179,7 @@ export const STYLES = `
   .cv-preview::-webkit-scrollbar-track { background: #f0f0f0; }
   .cv-preview::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
   .cv-preview[dir="ltr"] { text-align: left; }
-  .cv-preview[dir="rtl"] { text-align: right; font-family: 'Cairo', Tahoma, Arial, sans-serif; font-weight: 400; }
+  .cv-preview[dir="rtl"] { text-align: right; font-family: 'Cairo Variable', Tahoma, Arial, sans-serif; font-weight: 400; }
   .cv-preview[dir="rtl"] .cv-section-title { letter-spacing: 0; font-size: 0.85rem; }
   .cv-name { font-size: 1.4rem; font-weight: 700; color: #111; margin-bottom: 4px; }
   .cv-contact { font-size: 0.72rem; color: #555; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

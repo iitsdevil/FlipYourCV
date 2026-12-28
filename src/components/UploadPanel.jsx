@@ -5,7 +5,7 @@ export default function UploadPanel({
   t,
   file, extracting, dragging, setDragging, onFile, fileInputRef,
   rawText, setRawText, jobTitle, setJobTitle,
-  turnstileRef, turnstileToken, loading, onConvert, onReset,
+  turnstileRef, turnstileToken, agreed, setAgreed, loading, onConvert, onReset,
 }) {
   const hasText = rawText.trim().length > 0;
   return (
@@ -45,11 +45,18 @@ export default function UploadPanel({
       <input id="job-title" className="field" dir="auto" placeholder={t("jobPh")} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} maxLength={200} />
 
       <div ref={turnstileRef} className="turnstile"></div>
-      <button className="btn-primary btn-convert" onClick={onConvert} disabled={loading || !hasText || !turnstileToken}>
+      {/* Starts unticked on purpose: consent must be an action the visitor takes */}
+      <label className="consent">
+        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+        <span>
+          {t("consent")} <a href="/terms.html" target="_blank" rel="noopener">{t("termsLink")}</a> {t("consentAnd")} <a href="/privacy.html" target="_blank" rel="noopener">{t("privacyLink")}</a>.
+        </span>
+      </label>
+      <button className="btn-primary btn-convert" onClick={onConvert} disabled={loading || !hasText || !agreed || !turnstileToken}>
         {loading ? <><span className="spinner" /> {t("converting")}</> : t("convert")}
       </button>
-      {!loading && (!hasText || !turnstileToken) && <p className="hint">{t(hasText ? "needCheck" : "needCv")}</p>}
-      <p className="privacy-note"><LockIcon size={14} /><span>{t("privacyNote")} <a href="/privacy.html">{t("privacyLink")}</a></span></p>
+      {!loading && (!hasText || !agreed || !turnstileToken) && <p className="hint">{t(!hasText ? "needCv" : !agreed ? "needConsent" : "needCheck")}</p>}
+      <p className="privacy-note"><LockIcon size={14} /><span>{t("privacyNote")}</span></p>
     </section>
   );
 }

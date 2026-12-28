@@ -33,6 +33,7 @@ export default function App() {
   const [theme, setTheme] = useState("light");
   const [copied, setCopied] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [agreed, setAgreed] = useState(false); // consent to send the CV text to the AI provider
   const fileInputRef = useRef();
   const turnstileRef = useRef();
 
@@ -118,6 +119,7 @@ export default function App() {
   const convert = async () => {
     const cvContent = rawText.trim();
     if (!cvContent) { showToast("Please upload a CV or paste your CV text."); return; }
+    if (!agreed) { showToast(t("needConsent")); return; }
     if (!turnstileToken) { showToast("Please complete the security check."); return; }
     setLoading(true); setResult(null);
     let msgIdx = 0;
@@ -200,7 +202,7 @@ export default function App() {
               file={file} extracting={extracting} dragging={dragging} setDragging={setDragging}
               onFile={handleFile} fileInputRef={fileInputRef}
               rawText={rawText} setRawText={setRawText} jobTitle={jobTitle} setJobTitle={setJobTitle}
-              turnstileRef={turnstileRef} turnstileToken={turnstileToken}
+              turnstileRef={turnstileRef} turnstileToken={turnstileToken} agreed={agreed} setAgreed={setAgreed}
               loading={loading} onConvert={convert} onReset={reset}
             />
             <ResultsPanel
